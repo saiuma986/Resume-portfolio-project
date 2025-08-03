@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portfolio</title>
+  <style>
+    :root {
+      --bg: #fff;
+      --text: #000;
+    }
+    [data-theme="dark"] {
+      --bg: #121212;
+      --text: #fff;
+    }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      transition: all 0.3s;
+    }
+    nav {
+      background: #444;
+      padding: 1em;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+    nav a {
+      color: white;
+      margin-right: 15px;
+      text-decoration: none;
+    }
+    .container {
+      padding: 2em;
+    }
+    .hidden {
+      display: none;
+    }
+    .theme-toggle {
+      float: right;
+      background: #ccc;
+      border: none;
+      padding: 0.5em 1em;
+      cursor: pointer;
+    }
+    textarea {
+      width: 100%;
+    }
+  </style>
+</head>
+<body data-theme="light">
+  <nav>
+    <a href="#about">About</a>
+    <a href="#projects">Projects</a>
+    <a href="#contact">Contact</a>
+    <button class="theme-toggle" onclick="toggleTheme()">Toggle Theme</button>
+  </nav>
+
+  <section id="about" class="container">
+    <h2>About Me</h2>
+    <p>Hello! I'm a passionate web developer skilled in HTML, CSS, and JavaScript.</p>
+  </section>
+
+  <section id="projects" class="container">
+    <h2>Projects</h2>
+    <ul>
+      <li>Project A</li>
+      <li>Project B</li>
+    </ul>
+  </section>
+
+  <section id="contact" class="container">
+    <h2>Contact Me</h2>
+    <form id="contactForm">
+      <input type="text" name="name" placeholder="Your Name" required><br><br>
+      <input type="email" name="email" placeholder="Your Email" required><br><br>
+      <textarea name="message" placeholder="Your Message" required></textarea><br><br>
+      <button type="submit">Send</button>
+    </form>
+  </section>
+
+  <section id="adminLogin" class="container">
+    <h2>Admin Login</h2>
+    <input type="password" id="adminPassword" placeholder="Enter Password">
+    <button onclick="verifyAdmin()">Login</button>
+  </section>
+
+  <section id="responsesSection" class="container hidden">
+    <h2>User Responses</h2>
+    <div id="responses"></div>
+  </section>
+
+  <script>
+    function toggleTheme() {
+      const currentTheme = document.body.getAttribute('data-theme');
+      document.body.setAttribute('data-theme', currentTheme === 'light' ? 'dark' : 'light');
+    }
+
+    document.getElementById('contactForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const formData = new FormData(this);
+      const message = {
+        name: formData.get('name'),
+        email: formData.get('email'),
+        message: formData.get('message'),
+        timestamp: new Date().toLocaleString()
+      };
+
+      let messages = JSON.parse(localStorage.getItem('messages')) || [];
+      messages.push(message);
+      localStorage.setItem('messages', JSON.stringify(messages));
+      alert("Message stored!");
+      this.reset();
+    });
+
+    function verifyAdmin() {
+      const password = document.getElementById('adminPassword').value;
+      if (password === 'admin123') {
+        document.getElementById('adminLogin').classList.add('hidden');
+        document.getElementById('responsesSection').classList.remove('hidden');
+        displayResponses();
+      } else {
+        alert('Wrong password');
+      }
+    }
+
+    function displayResponses() {
+      const messages = JSON.parse(localStorage.getItem('messages')) || [];
+      const container = document.getElementById('responses');
+      container.innerHTML = '';
+      messages.forEach(msg => {
+        container.innerHTML += `<p><strong>${msg.name}</strong> (${msg.email}) at ${msg.timestamp}:<br>${msg.message}</p><hr>`;
+      });
+    }
+  </script>
+</body>
+</html>
